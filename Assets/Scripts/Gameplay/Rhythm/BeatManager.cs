@@ -31,14 +31,11 @@ public class BeatManager : MonoBehaviour
     [SerializeField] private float perfectWindow = 0.2f;
     [SerializeField] private float goodWindow = 0.45f;
 
-    private const float SmoothPull = 0.05f;
-    private const float ResyncThreshold = 0.1f;
-
     private float virtualStartTime;
     private float lastMusicTime;
+    private float lastRawMusicTime;
     private int musicLoopCount;
-    private float smoothRawTime;
-    private bool smoothClockStarted;
+    private bool hasMusicPosition;
     private readonly List<float> tapErrors = new List<float>();
 
     public float BeatDuration => 60f / bpm;
@@ -63,8 +60,7 @@ public class BeatManager : MonoBehaviour
 
     void Update()
     {
-        // ตอน pause ให้ค้างนาฬิกาไว้ ไม่งั้น smoothRawTime จะเดินต่อด้วย unscaledDeltaTime
-        // (ต้องเปิด Pause Audio ที่ PauseManager ด้วย เพลงจะได้หยุดและต่อจากจุดเดิม)
+        // Keep the beat clock frozen while the audio is paused.
         if (PauseMenu.IsPaused) return;
 
         songPositionInSeconds = HasMusic ? ReadMusicClock() : Time.time - virtualStartTime - songOffsetSeconds;
@@ -75,34 +71,22 @@ public class BeatManager : MonoBehaviour
 
     float ReadMusicClock()
     {
-        float t = musicSource.timeSamples / (float)musicSource.clip.frequency;
-        if (t + 1f < lastMusicTime) musicLoopCount++;
-        lastMusicTime = t;
-
         if (musicSource.isPlaying)
         {
-            float measured = t + musicLoopCount * musicSource.clip.length;
-            if (!smoothClockStarted || Mathf.Abs(measured - smoothRawTime) > ResyncThreshold)
-            {
-                smoothRawTime = measured;
-                smoothClockStarted = true;
-            }
-            else
-            {
-                smoothRawTime += Time.unscaledDeltaTime;
-                smoothRawTime += (measured - smoothRawTime) * SmoothPull;
-            }
+            // Use the audio sample cursor as the single source of truth. Integrating
+            // frame time and smoothing it separately can make chart timing drift.
+            float sampleTime = musicSource.timeSamples / (float)musicSource.clip.frequency;
+            if (sampleTime + 1f < lastMusicTime) musicLoopCount++;
+            lastMusicTime = sampleTime;
+            lastRawMusicTime = sampleTime + musicLoopCount * musicSource.clip.length;
+            hasMusicPosition = true;
         }
-        else if (smoothClockStarted)
+        else if (!hasMusicPosition)
         {
-            smoothRawTime += Time.unscaledDeltaTime;
-        }
-        else
-        {
-            return -songOffsetSeconds;
+            lastRawMusicTime = musicSource.timeSamples / (float)musicSource.clip.frequency;
         }
 
-        return smoothRawTime - songOffsetSeconds;
+        return lastRawMusicTime - songOffsetSeconds;
     }
 
     void HandleCalibrationKeys()

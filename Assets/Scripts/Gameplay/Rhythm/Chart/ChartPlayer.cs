@@ -7,6 +7,7 @@ using UnityEngine.Serialization;
 public class ChartPlayer : MonoBehaviour
 {
     public static bool IsPostQTEGapActive { get; private set; }
+    private static readonly NoteKey[] RecordKeys = { NoteKey.W, NoteKey.A, NoteKey.S, NoteKey.D };
 
     [Header("Chart (empty = random mode)")]
     public SongChart chart;
@@ -58,9 +59,13 @@ public class ChartPlayer : MonoBehaviour
     private float postQTEGapEndSongTime;
     private float pendingNoteDelay;
     private bool postQTEGapActive;
-    private NoteKey? recordingKey;
-    private float recordingPressBeat;
-    private ChartNote recordingNote;
+    private class RecordedHold
+    {
+        public ChartNote note;
+        public float pressBeat;
+    }
+
+    private readonly Dictionary<NoteKey, RecordedHold> activeRecordedHolds = new Dictionary<NoteKey, RecordedHold>();
     private const float SongEndTolerance = 1f;
 
     bool Active => chart != null;
@@ -72,8 +77,12 @@ public class ChartPlayer : MonoBehaviour
         pendingNoteDelay = 0f;
 #if UNITY_EDITOR
         if (!Active || !recordMode) return;
-        if (recordingKey.HasValue && beat != null)
-            FinishRecordedHold(beat.songPositionInBeats);
+        if (beat != null)
+        {
+            foreach (RecordedHold hold in activeRecordedHolds.Values)
+                FinishRecordedHold(hold.note, hold.pressBeat, beat.songPositionInBeats);
+            activeRecordedHolds.Clear();
+        }
         chart.SortNotes();
         UnityEditor.EditorUtility.SetDirty(chart);
         UnityEditor.AssetDatabase.SaveAssets();
@@ -385,32 +394,44 @@ public class ChartPlayer : MonoBehaviour
 
     void RecordInput()
     {
-        if (recordingKey.HasValue && WasKeyReleased(recordingKey.Value))
+        if (activeRecordedHolds.Count > 0)
         {
-            FinishRecordedHold(beat.songPositionInBeats);
-            recordingKey = null;
-            recordingNote = null;
+            var releasedKeys = new List<NoteKey>();
+            foreach (var pair in activeRecordedHolds)
+            {
+                if (!WasKeyReleased(pair.Key)) continue;
+                FinishRecordedHold(pair.Value.note, pair.Value.pressBeat, beat.songPositionInBeats);
+                releasedKeys.Add(pair.Key);
+            }
+            foreach (NoteKey key in releasedKeys) activeRecordedHolds.Remove(key);
         }
 
-        if (recordingKey.HasValue) return;
-
-        NoteKey? pressed = null;
-        if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.UpArrow)) pressed = NoteKey.W;
-        else if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.LeftArrow)) pressed = NoteKey.A;
-        else if (Input.GetKeyDown(KeyCode.K) || Input.GetKeyDown(KeyCode.DownArrow)) pressed = NoteKey.S;
-        else if (Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.RightArrow)) pressed = NoteKey.D;
-        if (pressed == null) return;
-
         float snap = Mathf.Max(0.0625f, recordSnapBeats);
-        float snapped = Mathf.Round(beat.songPositionInBeats / snap) * snap;
-        if (snapped < 0f) return;
+        foreach (NoteKey key in RecordKeys)
+        {
+            if (activeRecordedHolds.ContainsKey(key) || !WasKeyPressed(key)) continue;
 
-        chart.notes.RemoveAll(x => Mathf.Approximately(x.beat, snapped));
-        recordingNote = new ChartNote { beat = snapped, key = pressed.Value, row = ChartNote.DefaultRowFor(pressed.Value) };
-        chart.notes.Add(recordingNote);
-        recordingKey = pressed.Value;
-        recordingPressBeat = beat.songPositionInBeats;
-        Debug.Log($"[ChartPlayer] Started beat {snapped:0.##} {pressed.Value}; release key to finish note");
+            float snapped = Mathf.Round(beat.songPositionInBeats / snap) * snap;
+            if (snapped < 0f) continue;
+
+            // Same-beat notes on other lanes are chords; replace only same-lane duplicates.
+            chart.notes.RemoveAll(x => x.key == key && Mathf.Approximately(x.beat, snapped));
+            var note = new ChartNote { beat = snapped, key = key, row = ChartNote.DefaultRowFor(key) };
+            chart.notes.Add(note);
+            activeRecordedHolds.Add(key, new RecordedHold { note = note, pressBeat = beat.songPositionInBeats });
+            Debug.Log($"[ChartPlayer] Started beat {snapped:0.##} {key}; release key to finish note");
+        }
+    }
+
+    bool WasKeyPressed(NoteKey key)
+    {
+        switch (key)
+        {
+            case NoteKey.W: return Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.UpArrow);
+            case NoteKey.A: return Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.LeftArrow);
+            case NoteKey.S: return Input.GetKeyDown(KeyCode.K) || Input.GetKeyDown(KeyCode.DownArrow);
+            default: return Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.RightArrow);
+        }
     }
 
     bool WasKeyReleased(NoteKey key)
@@ -424,19 +445,19 @@ public class ChartPlayer : MonoBehaviour
         }
     }
 
-    void FinishRecordedHold(float songBeat)
+    void FinishRecordedHold(ChartNote note, float pressBeat, float songBeat)
     {
-        if (recordingNote == null) return;
+        if (note == null) return;
 
         float snap = Mathf.Max(0.0625f, recordSnapBeats);
-        float pressedDurationBeats = Mathf.Max(0f, songBeat - recordingPressBeat);
+        float pressedDurationBeats = Mathf.Max(0f, songBeat - pressBeat);
         float pressedDurationSeconds = pressedDurationBeats * chart.BeatDuration;
         float snappedReleaseBeat = Mathf.Round(songBeat / snap) * snap;
-        float durationBeats = Mathf.Max(0f, snappedReleaseBeat - recordingNote.beat);
-        recordingNote.holdBeats = pressedDurationSeconds < recordHoldThresholdSeconds
+        float durationBeats = Mathf.Max(0f, snappedReleaseBeat - note.beat);
+        note.holdBeats = pressedDurationSeconds < recordHoldThresholdSeconds
             ? 0f
             : Mathf.Round(durationBeats / snap) * snap;
-        Debug.Log($"[ChartPlayer] Recorded {recordingNote.beat:0.##} {recordingNote.key} hold {recordingNote.holdBeats:0.##} beats ({chart.notes.Count} notes)");
+        Debug.Log($"[ChartPlayer] Recorded {note.beat:0.##} {note.key} hold {note.holdBeats:0.##} beats ({chart.notes.Count} notes)");
     }
 
 }

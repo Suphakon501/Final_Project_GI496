@@ -6,6 +6,7 @@ public enum HitResult { Perfect, Good, Bad, Miss }
 
 public class MiniLipid : MonoBehaviour
 {
+    private static readonly Dictionary<string, Sprite> holdBodySprites = new Dictionary<string, Sprite>();
     private static readonly List<MiniLipid> active = new List<MiniLipid>();
     public static IReadOnlyList<MiniLipid> Active => active;
     private static Transform cachedHitline;
@@ -84,7 +85,6 @@ public class MiniLipid : MonoBehaviour
     private SpriteRenderer holdHeadRenderer;
     private SpriteRenderer holdBodyRenderer;
     private SpriteRenderer holdTailRenderer;
-    private Bounds holdMainBounds;
 
     public bool IsHold => holdDuration > 0f;
     public bool HoldStarted => holdStarted;
@@ -258,8 +258,10 @@ public class MiniLipid : MonoBehaviour
         holdDuration = Mathf.Max(0f, seconds);
         if (holdDuration <= 0f) return;
 
-        if (holdHeadSprite != null && holdBodySprite != null && holdTailSprite != null)
+        Sprite laneBody = LoadHoldBodySprite();
+        if (directionRenderer != null && laneBody != null)
         {
+            holdBodySprite = laneBody;
             BuildHoldVisual();
             return;
         }
@@ -292,17 +294,49 @@ public class MiniLipid : MonoBehaviour
         noteRenderer = GetComponent<SpriteRenderer>();
         if (noteRenderer == null) return;
 
-        holdMainBounds = noteRenderer.sprite != null
-            ? noteRenderer.sprite.bounds
-            : new Bounds(Vector3.zero, Vector3.one);
-
-        holdHeadRenderer = CreateHoldPart("HoldHead", holdHeadSprite);
+        // The existing NUp/NDown/NLeft/NRight direction sprite is the hold head.
+        holdHeadRenderer = directionRenderer;
         holdBodyRenderer = CreateHoldPart("HoldBody", holdBodySprite);
-        holdTailRenderer = CreateHoldPart("HoldTail", holdTailSprite);
+        holdTailRenderer = null;
 
         noteRenderer.enabled = false;
-        if (directionRenderer != null) directionRenderer.enabled = false;
+        holdHeadRenderer.enabled = true;
         UpdateHoldVisual();
+    }
+
+    Sprite LoadHoldBodySprite()
+    {
+        string spriteName;
+        switch (assignedKey)
+        {
+            case KeyCode.W: spriteName = "LUp"; break;
+            case KeyCode.A: spriteName = "LLeft"; break;
+            case KeyCode.D: spriteName = "LRight"; break;
+            case KeyCode.S: spriteName = "LDown"; break;
+            default: return null;
+        }
+        if (holdBodySprites.TryGetValue(spriteName, out Sprite cached)) return cached;
+
+        Texture2D texture = Resources.Load<Texture2D>("LDL/" + spriteName);
+        if (texture == null || !texture.isReadable) return null;
+
+        Color32[] pixels = texture.GetPixels32();
+        int minX = texture.width, minY = texture.height, maxX = -1, maxY = -1;
+        for (int y = 0, index = 0; y < texture.height; y++)
+        {
+            for (int x = 0; x < texture.width; x++, index++)
+            {
+                if (pixels[index].a <= 8) continue;
+                minX = Mathf.Min(minX, x); minY = Mathf.Min(minY, y);
+                maxX = Mathf.Max(maxX, x); maxY = Mathf.Max(maxY, y);
+            }
+        }
+        if (maxX < minX || maxY < minY) return null;
+
+        Rect crop = new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+        Sprite sprite = Sprite.Create(texture, crop, new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.Tight);
+        holdBodySprites[spriteName] = sprite;
+        return sprite;
     }
 
     SpriteRenderer CreateHoldPart(string partName, Sprite sprite)
@@ -313,13 +347,16 @@ public class MiniLipid : MonoBehaviour
         var partRenderer = partObject.AddComponent<SpriteRenderer>();
         partRenderer.sprite = sprite;
         partRenderer.color = noteRenderer != null ? noteRenderer.color : Color.white;
-        partRenderer.sortingOrder = noteRenderer != null ? noteRenderer.sortingOrder : 5;
+        // Draw the long bar behind the existing arrow so the join is covered by its outline.
+        partRenderer.sortingOrder = directionRenderer != null
+            ? directionRenderer.sortingOrder - 1
+            : noteRenderer != null ? noteRenderer.sortingOrder : 5;
         return partRenderer;
     }
 
     void UpdateHoldVisual()
     {
-        if (holdHeadRenderer == null || holdBodyRenderer == null || holdTailRenderer == null) return;
+        if (holdHeadRenderer == null || holdBodyRenderer == null || holdHeadRenderer.sprite == null || holdBodyRenderer.sprite == null) return;
 
         float visualDuration = holdDuration;
         if (holdStarted && UsingSongClock)
@@ -332,35 +369,24 @@ public class MiniLipid : MonoBehaviour
 
         Bounds head = holdHeadRenderer.sprite.bounds;
         Bounds body = holdBodyRenderer.sprite.bounds;
-        Bounds tail = holdTailRenderer.sprite.bounds;
-
-        float left = holdMainBounds.min.x;
-        float centerY = holdMainBounds.center.y;
-
-        holdHeadRenderer.transform.localPosition = new Vector3(
-            left - head.min.x,
-            centerY - head.center.y,
-            0f);
-
-        float headRight = left + head.size.x;
-        float tailRight = left + localLength;
-        float tailLeft = tailRight - tail.size.x;
-        bool showBody = tailLeft > headRight;
+        Vector3 headScale = holdHeadRenderer.transform.localScale;
+        float headWidth = head.size.x * headScale.x;
+        // The long-note sprite has a tapered end; overlap it well under the arrow's tail.
+        float joinOverlap = Mathf.Min(headWidth * 0.42f, localLength * 0.32f);
+        float headRight = holdHeadRenderer.transform.localPosition.x + head.max.x * headScale.x;
+        float bodyWidth = Mathf.Max(0.001f, localLength - headWidth + joinOverlap);
+        bool showBody = bodyWidth > 0.02f;
         holdBodyRenderer.enabled = showBody;
-        holdTailRenderer.enabled = showBody;
+        if (!showBody) return;
 
-        float bodyWidth = Mathf.Max(0.001f, tailLeft - headRight);
         float bodyScaleX = bodyWidth / Mathf.Max(0.001f, body.size.x);
-
-        holdBodyRenderer.transform.localScale = new Vector3(bodyScaleX, 1f, 1f);
+        // The reference hold tail is a slim bar, not a second arrow-sized note.
+        const float holdBarHeightRatio = 0.32f;
+        float bodyScaleY = (head.size.y * headScale.y * holdBarHeightRatio) / Mathf.Max(0.001f, body.size.y);
+        holdBodyRenderer.transform.localScale = new Vector3(bodyScaleX, bodyScaleY, 1f);
         holdBodyRenderer.transform.localPosition = new Vector3(
-            headRight - bodyScaleX * body.min.x,
-            centerY - body.center.y,
-            0f);
-
-        holdTailRenderer.transform.localPosition = new Vector3(
-            tailRight - tail.max.x,
-            centerY - tail.center.y,
+            headRight - joinOverlap - body.min.x * bodyScaleX,
+            holdHeadRenderer.transform.localPosition.y + (head.center.y * headScale.y) - (body.center.y * bodyScaleY),
             0f);
     }
 
