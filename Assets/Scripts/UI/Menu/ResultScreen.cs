@@ -126,7 +126,6 @@ public class ResultScreen : MonoBehaviour
             ? result.levelScene
             : SceneManager.GetActiveScene().name;
 
-        // ใช้ซีนที่เล่นจริงเป็นหลัก ป้องกันค่า static จากเพลงก่อนหน้าค้างข้ามซีน
         string songName = SongNameForScene(levelScene);
         if (string.IsNullOrWhiteSpace(songName)) songName = MainMenu.SelectedSongName;
         string modeName = ModeForScene(levelScene);

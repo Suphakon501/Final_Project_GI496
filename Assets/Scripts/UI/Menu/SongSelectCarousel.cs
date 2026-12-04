@@ -4,10 +4,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Adds carousel input to the song buttons already laid out in the Unity Editor.
-/// This component intentionally leaves all UI art, text, colors, and positions editable.
-/// </summary>
 public class SongSelectCarousel : MonoBehaviour
 {
     [Header("Assign buttons in display order. If empty, the default Level buttons are found by name.")]
@@ -72,7 +68,6 @@ public class SongSelectCarousel : MonoBehaviour
             if (i >= 3 && cards[i] != null)
             {
                 int buttonIndex = i;
-                // Keep valid Inspector callbacks; add a fallback if the button has none.
                 if (!HasPersistentClickHandler(cards[i]))
                     cards[i].onClick.AddListener(() => LaunchSongAt(buttonIndex));
             }
@@ -104,7 +99,6 @@ public class SongSelectCarousel : MonoBehaviour
         selectedIndex = 0;
         if (songScrollRect == null) return;
 
-        // Rebuild the row layout on each visit so returning from gameplay cannot reuse stale scroll bounds.
         scrollContentPrepared = false;
         FitExistingCardsInViewport();
         if (!scrollContentPrepared) return;
@@ -147,7 +141,6 @@ public class SongSelectCarousel : MonoBehaviour
         if (songScrollRect != null && songScrollRect.content != null)
         {
             cards.AddRange(songScrollRect.content.GetComponentsInChildren<Button>(true));
-            // Include existing placeholder buttons so all four can be navigated.
             return;
         }
 
@@ -155,7 +148,6 @@ public class SongSelectCarousel : MonoBehaviour
             foreach (Button button in songButtons)
                 if (button != null && !cards.Contains(button)) cards.Add(button);
 
-        // Keep the original three-button hierarchy working without a Scroll View.
         if (cards.Count > 0) return;
         foreach (string buttonName in DefaultButtonNames)
         {
@@ -268,7 +260,6 @@ public class SongSelectCarousel : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         if (viewport.rect.height <= 1f)
         {
-            // Keep the scrollable clip within the visible song-list strip.
             float verticalPadding = (1f - viewportHeightFraction) * 0.5f;
             viewport.anchorMin = new Vector2(0f, verticalPadding);
             viewport.anchorMax = new Vector2(1f, 1f - verticalPadding);
@@ -299,7 +290,6 @@ public class SongSelectCarousel : MonoBehaviour
         float viewportHeight = viewport.rect.height * viewport.lossyScale.y / content.lossyScale.y;
         if (viewportHeight <= 0f) return;
 
-        // Fit the cards when possible; keep a real scroll area when the list no longer fits.
         songScrollRect.StopMovement();
 
         float[] rowHeights = new float[cards.Count];
@@ -316,7 +306,6 @@ public class SongSelectCarousel : MonoBehaviour
 
         const float gap = 8f;
         float gapsHeight = gap * (cards.Count + 1);
-        // Enable scrolling whenever the rows exceed the visible list area.
         scrollContentOverflows = totalMaximumHeight + gapsHeight > viewportHeight;
         songScrollRect.vertical = scrollContentOverflows;
         songScrollRect.scrollSensitivity = scrollContentOverflows ? 30f : 0f;
@@ -326,7 +315,6 @@ public class SongSelectCarousel : MonoBehaviour
         if (scrollContentOverflows)
         {
             layoutScale = 1f;
-            // Add a small safety margin for rotated card art and selection scaling at the last row.
             content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, totalMaximumHeight + gapsHeight + gap * 2f);
         }
         else

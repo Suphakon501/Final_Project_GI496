@@ -320,7 +320,6 @@ public class MainMenu : MonoBehaviour
                 levelPanelAnimator.Update(0f);
             }
 
-            // Return to the first song and its visible position whenever the list opens.
             SongSelectCarousel carousel = levelPanel.GetComponent<SongSelectCarousel>();
             if (carousel != null)
             {
@@ -333,7 +332,6 @@ public class MainMenu : MonoBehaviour
 
     private IEnumerator ResetSongListAfterEntrance(SongSelectCarousel carousel)
     {
-        // LevelSelectUI animates the Scroll View for about one second; reset after it settles.
         yield return new WaitForSecondsRealtime(1.1f);
         if (levelPanel != null && levelPanel.activeInHierarchy && carousel != null)
             carousel.ResetSelectionToFirst();
