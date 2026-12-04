@@ -183,6 +183,12 @@ public class ResultScreen : MonoBehaviour
                 return "Bomfunk MC's - Uprocking Beats";
             case "MOVES LIKE JAGGER":
                 return "Moves Like Jagger - Maroon 5";
+            case "FUNKY_PRISM_ECHOES":
+                return "Funky Prism Echoes";
+            case "NEON_CIRCUIT_ODYSSEY":
+                return "Neon Circuit Odyssey";
+            case "NEON_PULSE_REVERIE":
+                return "Neon Pulse Reverie";
             default:
                 return null;
         }
@@ -200,6 +206,12 @@ public class ResultScreen : MonoBehaviour
                 return "NORMAL";
             case "MOVES LIKE JAGGER":
                 return "HARD";
+            case "FUNKY_PRISM_ECHOES":
+                return "HARD";
+            case "NEON_CIRCUIT_ODYSSEY":
+                return "NORMAL";
+            case "NEON_PULSE_REVERIE":
+                return "EASY";
             default:
                 return null;
         }

@@ -28,6 +28,7 @@ public class MainMenu : MonoBehaviour
 
     private static bool openLevelSelectOnStart;
     private Animator levelPanelAnimator;
+    private Coroutine levelPanelScrollReset;
     private readonly Button[] mainMenuOptions = new Button[3];
     private int mangaPageIndex;
 
@@ -222,6 +223,9 @@ public class MainMenu : MonoBehaviour
     public void OnLevel1Clicked() => LoadSongScene(level1Scene, "Sub Urban - Cradles", "EASY");
     public void OnLevel2Clicked() => LoadSongScene("Bomfunk", "Bomfunk MC's - Uprocking Beats", "NORMAL");
     public void OnLevel3Clicked() => LoadSongScene("Moves Like Jagger", "Moves Like Jagger - Maroon 5", "HARD");
+    public void OnLevel4Clicked() => LoadSongScene("Funky_Prism_Echoes", "Funky Prism Echoes", "HARD");
+    public void OnLevel5Clicked() => LoadSongScene("Neon_Circuit_Odyssey", "Neon Circuit Odyssey", "NORMAL");
+    public void OnLevel6Clicked() => LoadSongScene("Neon_Pulse_Reverie", "Neon Pulse Reverie", "EASY");
     public void OnBackClicked() => ShowMainPanel();
     public void LoadSongScene(string sceneName)
     {
@@ -231,6 +235,12 @@ public class MainMenu : MonoBehaviour
             LoadSongScene(sceneName, "Bomfunk MC's - Uprocking Beats", "NORMAL");
         else if (sceneName == "Moves Like Jagger")
             LoadSongScene(sceneName, "Moves Like Jagger - Maroon 5", "HARD");
+        else if (sceneName == "Funky_Prism_Echoes")
+            LoadSongScene(sceneName, "Funky Prism Echoes", "HARD");
+        else if (sceneName == "Neon_Circuit_Odyssey")
+            LoadSongScene(sceneName, "Neon Circuit Odyssey", "NORMAL");
+        else if (sceneName == "Neon_Pulse_Reverie")
+            LoadSongScene(sceneName, "Neon Pulse Reverie", "EASY");
         else
             LoadSongScene(sceneName, sceneName, "NORMAL");
     }
@@ -312,8 +322,22 @@ public class MainMenu : MonoBehaviour
 
             // Return to the first song and its visible position whenever the list opens.
             SongSelectCarousel carousel = levelPanel.GetComponent<SongSelectCarousel>();
-            if (carousel != null) carousel.ResetSelectionToFirst();
+            if (carousel != null)
+            {
+                carousel.ResetSelectionToFirst();
+                if (levelPanelScrollReset != null) StopCoroutine(levelPanelScrollReset);
+                levelPanelScrollReset = StartCoroutine(ResetSongListAfterEntrance(carousel));
+            }
         }
+    }
+
+    private IEnumerator ResetSongListAfterEntrance(SongSelectCarousel carousel)
+    {
+        // LevelSelectUI animates the Scroll View for about one second; reset after it settles.
+        yield return new WaitForSecondsRealtime(1.1f);
+        if (levelPanel != null && levelPanel.activeInHierarchy && carousel != null)
+            carousel.ResetSelectionToFirst();
+        levelPanelScrollReset = null;
     }
 
     private void LoadScene(string sceneName) => SceneTransition.Load(sceneName);

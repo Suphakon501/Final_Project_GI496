@@ -23,6 +23,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Moves Like Jagger.unity
     guid: 6c2050b9cbf56d84691172db9ac90953
+  - enabled: 1
+    path: Assets/Scenes/Funky_Prism_Echoes.unity
+    guid: 323608672f41ee542bf6513473f96156
+  - enabled: 1
+    path: Assets/Scenes/Neon_Circuit_Odyssey.unity
+    guid: 7ca471262c707ec46bdc47bf4f7e72f8
+  - enabled: 1
+    path: Assets/Scenes/Neon_Pulse_Reverie.unity
+    guid: acff93649ee8dd8409ca1bba17a6e1a3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
