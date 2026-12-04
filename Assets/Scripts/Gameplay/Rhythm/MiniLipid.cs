@@ -96,6 +96,9 @@ public class MiniLipid : MonoBehaviour
     {
         get
         {
+            // ในโหมด chart ความเร็วต้องคงที่ทั้งเพลง ไม่งั้นโน้ตช่วงท้ายจะวิ่งเร็วขึ้นเรื่อย ๆ
+            if (UsingSongClock) return moveSpeed * moveSpeedMultiplier;
+
             float timePassed = Time.timeSinceLevelLoad;
             float calculatedSpeed = moveSpeed + (timePassed * speedIncreaseRate);
             return Mathf.Min(calculatedSpeed, maxMoveSpeed) * moveSpeedMultiplier;

@@ -1364,7 +1364,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: c3f856db5ee4af34faa2af3d332b6ca5, type: 3}
+  m_Resource: {fileID: 8300000, guid: 8cf77172f6fecda4f8f183063a7164ee, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.736
   m_Pitch: 1
@@ -4247,7 +4247,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fdd6873edb759ea49ad69a8488cbea16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  chart: {fileID: 11400000, guid: 78a1b7d56f8a4e8aa123cabb34c1d9f2, type: 2}
+  chart: {fileID: 11400000, guid: 6f2a8c41d75b4e63a09c1e5b83d74a29, type: 2}
   lipidPrefab: {fileID: 3639694726996431690, guid: 7322f7bf1a48bb748974290f2e4b4b4f, type: 3}
   useHitlineArrowY: 1
   rowYUp: 1.5

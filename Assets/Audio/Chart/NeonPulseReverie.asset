@@ -1,0 +1,570 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b3023949f9a7d947bf8d8f4c357050b, type: 3}
+  m_Name: NeonPulseReverie
+  m_EditorClassIdentifier: 
+  music: {fileID: 8300000, guid: 7bdd7d9c460183a49a0fcf34158d72cf, type: 3}
+  bpm: 126
+  offsetSeconds: 0.014
+  waveGapBeats: 3
+  noteSpeedMultiplier: 0.7
+  notes:
+  - beat: 17.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 18.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 19.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 20.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 22
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 23.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 24.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 25.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 27.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 28.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 29.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 31.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 36.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 41
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 44
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 45
+    key: 3
+    row: 1
+    holdBeats: 2
+  - beat: 50
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 51
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 52
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 54
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 56
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 57
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 58
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 59
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 62
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 63
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 64
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 67.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 71
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 74.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 77.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 78.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 83.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 88.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 92.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 93.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 95
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 96
+    key: 1
+    row: 1
+    holdBeats: 2
+  - beat: 101
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 106
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 108
+    key: 3
+    row: 1
+    holdBeats: 2
+  - beat: 112
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 116
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 117
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 118
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 120
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 123
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 126
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 127
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 128
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 131
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 134
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 136
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 139
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 142
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 145
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 148
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 151
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 154
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 157
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 160
+    key: 1
+    row: 1
+    holdBeats: 2
+  - beat: 164
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 166
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 167
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 168
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 172
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 175
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 176
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 179
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 180
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 182
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 184
+    key: 1
+    row: 1
+    holdBeats: 2
+  - beat: 188
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 192
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 193
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 194
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 196
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 198
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 200
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 201
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 203
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 204
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 205
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 206
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 208
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 210
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 213
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 214
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 216
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 217
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 218
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 220
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 221
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 224
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 226.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 228.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 233.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 234.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 236
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 237
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 238.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 240
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 241
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 243
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 244
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 245
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 246
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 247.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 249
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 250
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 251
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 252
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 255
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 256
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 258
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 261.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 265
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 266.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 268
+    key: 3
+    row: 1
+    holdBeats: 2
+  - beat: 273
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 276
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 278.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 281.5
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 284
+    key: 1
+    row: 1
+    holdBeats: 2
+  - beat: 288
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 291.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 295.5
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 299
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 300
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 302
+    key: 2
+    row: 2
+    holdBeats: 0
+  - beat: 304
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 306
+    key: 3
+    row: 1
+    holdBeats: 0
+  - beat: 308
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 312
+    key: 3
+    row: 1
+    holdBeats: 2
+  - beat: 316.5
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 318
+    key: 1
+    row: 1
+    holdBeats: 0
+  - beat: 319.5
+    key: 3
+    row: 1
+    holdBeats: 0
+
+  qteEvents: []
